@@ -258,6 +258,7 @@ const end=()=>{drag=null;stage.classList.remove('drag')};stage.addEventListener(
 stage.addEventListener('wheel',e=>{if(!photo)return;e.preventDefault();z=Math.max(1,Math.min(4,z*(e.deltaY<0?1.06:.94)));zoomEl.value=z;clampPan();render()},{passive:false});
 
 let dlApi=null;
+function cut(g){g.save();g.globalCompositeOperation='destination-in';g.beginPath();g.arc(C,C,C,0,TAU);g.fill();g.restore()}
 const toBlob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
 async function save(blob,name){
   const out=document.getElementById('out'),img=document.getElementById('outImg');
@@ -269,11 +270,11 @@ async function save(blob,name){
 }
 document.getElementById('dl').onclick=async()=>{
   if(!photo){msg.textContent='Chọn ảnh của bạn trước nhé.';return}
-  const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');render(g);
-  save(await toBlob(c,'image/jpeg',.92),'azura-9-nam-avatar.jpg');
+  const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');render(g);cut(g);
+  save(await toBlob(c,'image/png'),'azura-9-nam-avatar.png');
 };
 document.getElementById('dlFrame').onclick=async()=>{
-  const c=document.createElement('canvas');c.width=c.height=S;render(c.getContext('2d'),false);
+  const c=document.createElement('canvas');c.width=c.height=S;render(c.getContext('2d'),false);cut(c.getContext('2d'));
   save(await toBlob(c,'image/png'),`khung-azura-9-nam-${style+1}.png`);
 };
 
