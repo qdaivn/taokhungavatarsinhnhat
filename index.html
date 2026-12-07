@@ -33,7 +33,11 @@ button:focus-visible,input:focus-visible,label.btn:focus-within{outline:3px soli
 .hero h1 b{white-space:nowrap;color:#fff;background:var(--red);padding:0 .2em;border-radius:6px}
 .lead{color:#d5dbff;max-width:60ch;margin:12px 0 26px}
 .tool{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;position:relative;z-index:1}
-.stage{position:relative;aspect-ratio:1;max-width:560px;width:100%;justify-self:center;border-radius:24px;background:#2a3580;box-shadow:0 24px 60px rgba(0,0,0,.35);touch-action:none;cursor:grab;overflow:hidden}
+.stage{position:relative;aspect-ratio:1;max-width:560px;width:100%;justify-self:center;border-radius:24px;background:#2a3580;box-shadow:0 24px 60px rgba(0,0,0,.35);touch-action:pan-y;overflow:hidden}
+.stage.edit{touch-action:none;cursor:grab;outline:3px solid #ffd23f;outline-offset:3px}
+.lock{position:absolute;right:12px;bottom:12px;min-height:40px;padding:0 16px;font-size:14px;background:#fff;color:#1b1f6e;box-shadow:0 4px 14px rgba(0,0,0,.3);display:none}
+.stage.has .lock{display:block}
+.stage.edit .lock{background:#ED1C24;color:#fff}
 .stage.drag{cursor:grabbing}
 .stage canvas{width:100%;height:100%;display:block}
 .stage.round canvas{clip-path:circle(50%)}
@@ -88,11 +92,11 @@ footer{padding:22px max(5vw,16px);font-size:13px;color:var(--mute);text-align:ce
   <h1>Thay khung <b>9 năm</b> Azura Global</h1>
   <p class="lead">Tải ảnh của bạn lên, kéo cho vừa khung, chọn mẫu rồi tải ảnh về để đặt làm ảnh đại diện Facebook. Ảnh được ghép ngay trên máy bạn, không gửi đi đâu.</p>
   <div class="tool">
-    <div class="stage" id="stage"><canvas id="cv" width="1080" height="1080" aria-label="Xem trước ảnh đại diện có khung"></canvas><span class="hint" id="hint">Kéo ảnh để căn cho vừa khung</span></div>
+    <div class="stage" id="stage"><canvas id="cv" width="1080" height="1080" aria-label="Xem trước ảnh đại diện có khung"></canvas><span class="hint" id="hint">Kéo ảnh để căn cho vừa khung</span><button class="lock" id="lock" type="button">Chỉnh ảnh</button></div>
     <div class="panel">
       <div><p class="lbl">1. Ảnh của bạn</p>
         <div class="row"><label class="btn up">Chọn ảnh<input type="file" id="file" accept="image/*"></label><button class="ghost" id="reset" type="button">Căn giữa lại</button></div></div>
-      <p class="msg" style="color:#c9d0f5;margin:-8px 0 0">Kéo ảnh để di chuyển, dùng thanh trượt, con lăn chuột hoặc hai ngón tay để phóng to, thu nhỏ.</p>
+      <p class="msg" style="color:#c9d0f5;margin:-8px 0 0">Kéo ảnh để di chuyển, dùng thanh trượt, con lăn chuột hoặc hai ngón tay để phóng to, thu nhỏ. Trên điện thoại, chỉnh xong bấm "Xong, cuộn trang" để vuốt trang bình thường.</p>
       <div class="zoom"><span>Thu</span><input type="range" id="zoom" min="0.3" max="4" step="0.01" value="1" aria-label="Phóng to ảnh"><span>Phóng</span></div>
       <div><p class="lbl">2. Chọn mẫu khung</p><div class="styles" id="styles"></div>
         <div class="row" style="margin-top:10px"><label class="btn ghost">+ Dùng khung riêng (PNG nền trong suốt)<input type="file" id="ffile" accept="image/png"></label></div></div>
@@ -157,14 +161,17 @@ function thumbs(){
 }
 document.getElementById('ffile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=await load(u);if(!im){msg.textContent='Không đọc được file khung.';return}
   FRAMES.push({name:'Khung riêng',src:u,thumb:u,img:im});style=FRAMES.length-1;thumbs();render();msg.textContent='Đã thêm khung riêng.'};
-document.getElementById('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const im=await load(URL.createObjectURL(f));if(!im){msg.textContent='Không đọc được ảnh này, thử ảnh JPG hoặc PNG khác.';return}photo=im;hint.style.opacity=1;z=1;ox=oy=0;zoomEl.value=1;msg.textContent='';render()};
+document.getElementById('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const im=await load(URL.createObjectURL(f));if(!im){msg.textContent='Không đọc được ảnh này, thử ảnh JPG hoặc PNG khác.';return}photo=im;stage.classList.add('has');setEdit(true);hint.style.opacity=1;z=1;ox=oy=0;zoomEl.value=1;msg.textContent='';render()};
 document.getElementById('reset').onclick=()=>{z=1;ox=oy=0;zoomEl.value=1;render()};
 zoomEl.oninput=()=>{z=+zoomEl.value;clampPan();render()};
 document.getElementById('round').onchange=e=>stage.classList.toggle('round',e.target.checked);
+const lockBtn=document.getElementById('lock');let editing=false;
+function setEdit(on){editing=on;stage.classList.toggle('edit',on);lockBtn.textContent=on?'Xong, cuộn trang':'Chỉnh ảnh'}
+lockBtn.addEventListener('pointerdown',e=>e.stopPropagation());lockBtn.onclick=()=>setEdit(!editing);
 const pts=new Map();let drag=null,pinch=null,raf=0;
 const redraw=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;render()})};
 const dist=()=>{const [a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
-stage.addEventListener('pointerdown',e=>{if(!photo)return;e.preventDefault();stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+stage.addEventListener('pointerdown',e=>{if(!photo||(e.pointerType!=='mouse'&&!editing))return;e.preventDefault();stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pts.size===1)drag={x:e.clientX,y:e.clientY,ox,oy};else if(pts.size===2){drag=null;pinch={d:dist(),z}}
   stage.classList.add('drag');hint.style.opacity=0});
 stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const k=S/stage.clientWidth;
