@@ -96,7 +96,7 @@ footer{padding:22px max(5vw,16px);font-size:13px;color:var(--mute);text-align:ce
       <div class="zoom"><span>Thu</span><input type="range" id="zoom" min="0.3" max="4" step="0.01" value="1" aria-label="Phóng to ảnh"><span>Phóng</span></div>
       <div><p class="lbl">2. Chọn mẫu khung</p><div class="styles" id="styles"></div>
         <div class="row" style="margin-top:10px"><label class="btn ghost">+ Dùng khung riêng (PNG nền trong suốt)<input type="file" id="ffile" accept="image/png"></label></div></div>
-      <label class="chk"><input type="checkbox" id="round" checked> Xem dạng tròn như Facebook hiển thị</label>
+      <label class="chk"><input type="checkbox" id="round"> Xem dạng tròn như Facebook hiển thị</label>
       <div><p class="lbl">3. Tải về</p>
         <div class="row"><button class="go" id="dl" type="button">Tải ảnh đại diện</button><button class="ghost" id="dlFrame" type="button">Tải khung PNG trống</button></div>
         <p class="msg" id="msg" role="status"></p>
@@ -161,7 +161,6 @@ document.getElementById('file').onchange=async e=>{const f=e.target.files[0];if(
 document.getElementById('reset').onclick=()=>{z=1;ox=oy=0;zoomEl.value=1;render()};
 zoomEl.oninput=()=>{z=+zoomEl.value;clampPan();render()};
 document.getElementById('round').onchange=e=>stage.classList.toggle('round',e.target.checked);
-stage.classList.add('round');
 const pts=new Map();let drag=null,pinch=null,raf=0;
 const redraw=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;render()})};
 const dist=()=>{const [a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
