@@ -133,17 +133,17 @@ document.getElementById('topLogo').src=LOGO_FULL;
 const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
 let full,icon,photo=null,z=1,ox=0,oy=0,style=0;
 
-function arcText(g,t,r,mid,size,color,inside){
+function arcText(g,t,r,mid,size,color,inside,cx=C,cy=C){
   g.save();g.font=`800 ${size}px Montserrat`;g.fillStyle=color;g.textBaseline='middle';g.textAlign='center';
   const sp=size*.12,w=[...t].map(ch=>g.measureText(ch).width+sp),tot=w.reduce((a,b)=>a+b,0);
   let a=mid-(inside?-1:1)*tot/r/2;
-  [...t].forEach((ch,i)=>{const d=w[i]/r*(inside?-1:1);a+=d/2;g.save();g.translate(C+r*Math.cos(a),C+r*Math.sin(a));g.rotate(a+(inside?-Math.PI/2:Math.PI/2));g.fillText(ch,0,0);g.restore();a+=d/2});
+  [...t].forEach((ch,i)=>{const d=w[i]/r*(inside?-1:1);a+=d/2;g.save();g.translate(cx+r*Math.cos(a),cy+r*Math.sin(a));g.rotate(a+(inside?-Math.PI/2:Math.PI/2));g.fillText(ch,0,0);g.restore();a+=d/2});
   g.restore();
 }
 function star(g,cx,cy,R,col){g.beginPath();for(let i=0;i<10;i++){const r=i%2?R*.42:R,a=-Math.PI/2+i*Math.PI/5;g.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a))}g.closePath();g.fillStyle=col;g.fill()}
-function badge(g,cx,cy,r){
+function badge(g,cx,cy,r,col=RED){
   g.save();g.shadowColor='rgba(0,0,0,.3)';g.shadowBlur=24;g.shadowOffsetY=8;
-  g.beginPath();g.arc(cx,cy,r,0,TAU);g.fillStyle=RED;g.fill();g.restore();
+  g.beginPath();g.arc(cx,cy,r,0,TAU);g.fillStyle=col;g.fill();g.restore();
   g.beginPath();g.arc(cx,cy,r-12,0,TAU);g.strokeStyle='#fff';g.lineWidth=5;g.stroke();
   g.fillStyle='#fff';g.textAlign='center';g.textBaseline='alphabetic';
   g.font=`900 ${r*1.05}px Montserrat`;g.fillText('9',cx,cy+r*.3);
@@ -227,6 +227,75 @@ const FRAMES=[
    g.beginPath();g.arc(C,C,C-12,0,TAU);g.strokeStyle=NAVY;g.lineWidth=24;g.stroke();
    g.save();g.beginPath();g.arc(240,240,92,0,TAU);g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.25)';g.shadowBlur=18;g.fill();g.restore();
    if(icon){const h=130,w=h*icon.width/icon.height;g.drawImage(icon,240-w/2,236-h/2,w,h)}
+ }}, {name:'Vòng đỏ',draw(g){
+   g.beginPath();g.arc(C,C,C-59,0,TAU);g.strokeStyle=RED;g.lineWidth=118;g.stroke();
+   g.beginPath();g.arc(C,C,C-118,0,TAU);g.strokeStyle='#fff';g.lineWidth=10;g.stroke();
+   arcText(g,'HAPPY 9TH ANNIVERSARY',C-60,-Math.PI/2,46,'#fff',false);
+   arcText(g,'AZURA GLOBAL',C-60,Math.PI/2,46,'#fff',true);
+   star(g,C-(C-60),C,22,'#fff');star(g,C+(C-60),C,22,'#fff');
+   badge(g,C+300,C+300,100,NAVY);
+ }},
+ {name:'Hai nửa',draw(g){
+   g.beginPath();g.arc(C,C,C-55,Math.PI/2,Math.PI*1.5);g.strokeStyle=NAVY;g.lineWidth=110;g.stroke();
+   g.beginPath();g.arc(C,C,C-55,-Math.PI/2,Math.PI/2);g.strokeStyle=RED;g.lineWidth=110;g.stroke();
+   g.beginPath();g.arc(C,C,C-110,0,TAU);g.strokeStyle='#fff';g.lineWidth=8;g.stroke();
+   arcText(g,'AZURA GLOBAL',C-56,-Math.PI/2,48,'#fff',false);
+   arcText(g,'9 NĂM · 2017 – 2026',C-56,Math.PI/2,42,'#fff',true);
+ }},
+ {name:'Tem kỷ niệm',draw(g){
+   g.beginPath();g.arc(C,C,C-10,0,TAU);g.strokeStyle='#fff';g.lineWidth=22;g.stroke();
+   const N=40;g.beginPath();for(let i=0;i<=720;i++){const a=i/720*TAU,r=C-4-14*(1+Math.cos(N*a))/2;g.lineTo(C+r*Math.cos(a),C+r*Math.sin(a))}
+   g.arc(C,C,C-112,0,TAU,true);g.fillStyle=RED;g.fill('evenodd');
+   g.beginPath();g.arc(C,C,C-36,0,TAU);g.setLineDash([10,10]);g.strokeStyle='#fff';g.lineWidth=4;g.stroke();g.setLineDash([]);
+   arcText(g,'KỶ NIỆM 9 NĂM',C-72,-Math.PI/2,48,'#fff',false);
+   arcText(g,'AZURA GLOBAL · 14.12.2026',C-72,Math.PI/2,36,'#fff',true);
+   star(g,C-(C-72),C,20,'#fff');star(g,C+(C-72),C,20,'#fff');
+ }},
+ {name:'Nguyệt quế',draw(g){
+   g.beginPath();g.arc(C,C,C-12,0,TAU);g.strokeStyle=NAVY;g.lineWidth=24;g.stroke();
+   const R=C-78;
+   for(const sd of[-1,1]){
+     g.beginPath();g.arc(C,C,R,Math.PI/2+sd*.12,Math.PI/2+sd*1.25,sd<0);g.strokeStyle=NAVY;g.lineWidth=6;g.stroke();
+     for(let k=0;k<12;k++){const a=Math.PI/2+sd*(.2+k*.09);
+       for(const o of[-1,1]){const rr=R+o*20,px=C+rr*Math.cos(a),py=C+rr*Math.sin(a);
+         g.save();g.translate(px,py);g.rotate(a+Math.PI/2+o*sd*.5);g.beginPath();g.ellipse(0,0,30,12,0,0,TAU);g.fillStyle=(k+(o>0))%2?RED:NAVY;g.fill();g.restore()}}}
+   badge(g,C,C+(C-110),96);
+   g.save();g.beginPath();g.arc(C,140,72,0,TAU);g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.25)';g.shadowBlur=16;g.fill();g.restore();
+   if(icon){const h=100,w=h*icon.width/icon.height;g.drawImage(icon,C-w/2,136-h/2,w,h)}
+ }},
+ {name:'Bong bóng',draw(g){
+   g.beginPath();g.arc(C,C,C-10,0,TAU);g.strokeStyle=RED;g.lineWidth=20;g.stroke();
+   const bl=(cx,cy,r,col,txt)=>{g.beginPath();g.moveTo(cx,cy+r*1.2);g.bezierCurveTo(cx-30,cy+r*1.2+90,cx+40,cy+r*1.2+160,cx+10,1060);g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=3;g.stroke();
+     g.save();g.shadowColor='rgba(0,0,0,.25)';g.shadowBlur=16;g.beginPath();g.ellipse(cx,cy,r,r*1.2,0,0,TAU);g.fillStyle=col;g.fill();g.restore();
+     g.beginPath();g.moveTo(cx-10,cy+r*1.2+12);g.lineTo(cx+10,cy+r*1.2+12);g.lineTo(cx,cy+r*1.2-2);g.fillStyle=col;g.fill();
+     g.beginPath();g.ellipse(cx-r*.35,cy-r*.45,r*.16,r*.28,-.5,0,TAU);g.fillStyle='rgba(255,255,255,.45)';g.fill();
+     if(txt){g.fillStyle=col==='#fff'?NAVY:'#fff';g.textAlign='center';g.textBaseline='middle';g.font=`900 ${r*1.1}px Montserrat`;g.fillText(txt,cx,cy+r*.06)}};
+   bl(150,640,62,NAVY);bl(330,700,58,'#fff');bl(220,560,86,RED,'9');
+   g.save();g.fillStyle=NAVY;g.beginPath();g.roundRect(520,860,330,88,44);g.fill();g.restore();
+   g.fillStyle='#fff';g.font='800 36px Montserrat';g.textAlign='center';g.textBaseline='middle';g.fillText('AZURA 9 TUỔI',685,906);
+ }},
+ {name:'Tự hào',draw(g){
+   g.save();g.beginPath();g.arc(C,C,C,0,TAU);g.clip();
+   g.fillStyle=RED;g.beginPath();g.moveTo(0,790);g.quadraticCurveTo(C,740,S,790);g.lineTo(S,S);g.lineTo(0,S);g.fill();
+   g.fillStyle=NAVY;g.beginPath();g.moveTo(0,812);g.quadraticCurveTo(C,762,S,812);g.lineTo(S,S);g.lineTo(0,S);g.fill();
+   g.fillStyle='#fff';g.textAlign='center';g.textBaseline='alphabetic';g.font='900 54px Montserrat';g.fillText('TỰ HÀO LÀ NGƯỜI AZURA',C,880);
+   g.font='700 30px Montserrat';g.fillStyle='#ffd9da';g.fillText('9 năm · 14.12.2017 – 14.12.2026',C,930);
+   g.restore();
+   g.beginPath();g.arc(C,C,C-8,0,TAU);g.strokeStyle='#fff';g.lineWidth=16;g.stroke();
+   g.save();g.beginPath();g.arc(C+300,220,86,0,TAU);g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.25)';g.shadowBlur=16;g.fill();g.restore();
+   if(icon){const h=122,w=h*icon.width/icon.height;g.drawImage(icon,C+300-w/2,216-h/2,w,h)}
+ }},
+ {name:'Băng rôn',draw(g){
+   const cy=60,R=800,sp=.36;
+   for(const sd of[-1,1]){const a=Math.PI/2+sd*(sp-.02),px=C+(R+20)*Math.cos(a),py=cy+(R+20)*Math.sin(a);
+     g.save();g.translate(px,py);g.rotate(a-Math.PI/2);g.fillStyle='#a3121a';g.beginPath();
+     g.moveTo(0,-40);g.lineTo(sd*-150,-40);g.lineTo(sd*-110,10);g.lineTo(sd*-150,60);g.lineTo(0,60);g.fill();g.restore()}
+   g.beginPath();g.arc(C,cy,R,Math.PI/2-sp,Math.PI/2+sp);g.strokeStyle=RED;g.lineWidth=110;g.stroke();
+   g.beginPath();g.arc(C,cy,R-52,Math.PI/2-sp,Math.PI/2+sp);g.strokeStyle='#fff';g.lineWidth=4;g.stroke();
+   g.beginPath();g.arc(C,cy,R+52,Math.PI/2-sp,Math.PI/2+sp);g.stroke();
+   arcText(g,'MỪNG 9 NĂM AZURA',R,Math.PI/2,52,'#fff',true,C,cy);
+   g.beginPath();g.arc(C,C,C-12,0,TAU);g.strokeStyle=NAVY;g.lineWidth=24;g.stroke();
+   badge(g,C+300,C-310,96,NAVY);
  }}
 ];
 function cover(){if(!photo)return{w:S,h:S};const k=Math.max(S/photo.width,S/photo.height)*z;return{w:photo.width*k,h:photo.height*k}}
@@ -237,7 +306,7 @@ function drawPhoto(g){
   g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.arc(C,430,150,0,TAU);g.fill();g.beginPath();g.ellipse(C,880,300,260,0,Math.PI,0);g.fill();
   g.fillStyle='rgba(255,255,255,.9)';g.font='600 34px Montserrat';g.textAlign='center';g.fillText('Ảnh của bạn',C,670);
 }
-const EDGE=[NAVY,RED,'#fff','#fff',RED,RED,NAVY,NAVY];
+const EDGE=[NAVY,RED,'#fff','#fff',RED,RED,NAVY,NAVY,RED,NAVY,'#fff',NAVY,RED,'#fff',NAVY];
 function corners(g,col){g.save();g.beginPath();g.rect(0,0,S,S);g.arc(C,C,C-2,0,TAU,true);g.fillStyle=col;g.fill();g.restore()}
 function render(g=x,withPhoto=true){g.clearRect(0,0,S,S);if(withPhoto)drawPhoto(g);FRAMES[style].draw(g);corners(g,EDGE[style])}
 function thumbs(){
