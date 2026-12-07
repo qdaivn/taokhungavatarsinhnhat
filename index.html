@@ -237,11 +237,13 @@ function drawPhoto(g){
   g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.arc(C,430,150,0,TAU);g.fill();g.beginPath();g.ellipse(C,880,300,260,0,Math.PI,0);g.fill();
   g.fillStyle='rgba(255,255,255,.9)';g.font='600 34px Montserrat';g.textAlign='center';g.fillText('Ảnh của bạn',C,670);
 }
-function render(g=x,withPhoto=true){g.clearRect(0,0,S,S);if(withPhoto)drawPhoto(g);FRAMES[style].draw(g)}
+const EDGE=[NAVY,RED,'#fff','#fff',RED,RED,NAVY,NAVY];
+function corners(g,col){g.save();g.beginPath();g.rect(0,0,S,S);g.arc(C,C,C-2,0,TAU,true);g.fillStyle=col;g.fill();g.restore()}
+function render(g=x,withPhoto=true){g.clearRect(0,0,S,S);if(withPhoto)drawPhoto(g);FRAMES[style].draw(g);corners(g,EDGE[style])}
 function thumbs(){
   const box=document.getElementById('styles');
   box.innerHTML=FRAMES.map((f,i)=>`<button class="sty" type="button" aria-pressed="${i===style}" data-i="${i}"><canvas width="360" height="360"></canvas>${f.name}</button>`).join('');
-  box.querySelectorAll('.sty').forEach((b,i)=>{const c=b.querySelector('canvas'),g=c.getContext('2d');g.scale(1/3,1/3);g.fillStyle='#5a6cc0';g.fillRect(0,0,S,S);FRAMES[i].draw(g);
+  box.querySelectorAll('.sty').forEach((b,i)=>{const c=b.querySelector('canvas'),g=c.getContext('2d');g.scale(1/3,1/3);g.fillStyle='#5a6cc0';g.fillRect(0,0,S,S);FRAMES[i].draw(g);corners(g,EDGE[i]);
     b.onclick=()=>{style=i;box.querySelectorAll('.sty').forEach((o,j)=>o.setAttribute('aria-pressed',j===i));render()}});
 }
 document.getElementById('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);const im=await load(u);if(!im){msg.textContent='Không đọc được ảnh này, thử ảnh JPG hoặc PNG khác.';return}photo=im;hint.style.opacity=1;z=1;ox=oy=0;zoomEl.value=1;msg.textContent='';render()};
