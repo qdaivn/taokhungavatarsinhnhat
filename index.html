@@ -105,7 +105,7 @@ footer{padding:22px max(5vw,16px);font-size:13px;color:var(--mute);text-align:ce
       <div><p class="lbl">3. Tải về</p>
         <div class="row"><button class="go" id="dl" type="button">Tải ảnh đại diện</button><button class="ghost" id="dlFrame" type="button">Tải khung PNG trống</button></div>
         <p class="msg" id="msg" role="status"></p>
-        <div class="out" id="out"><img id="outImg" alt="Ảnh đại diện đã ghép khung"><p>Nếu tải không được: nhấn giữ (điện thoại) hoặc chuột phải (máy tính) vào ảnh trên và chọn "Lưu ảnh".</p></div>
+        <div class="out" id="out"><img id="outImg" alt="Ảnh đại diện đã ghép khung"><p>Nếu chưa tải được: trên máy tính, chuột phải vào ảnh trên và chọn "Lưu ảnh"; trên điện thoại, mở trang bằng Safari hoặc Chrome rồi bấm tải lại.</p></div>
       </div>
     </div>
   </div>
@@ -210,14 +210,14 @@ const toDataURL=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.res
 async function save(blob,name){
   const out=document.getElementById('out'),img=document.getElementById('outImg');
   img.src=await toDataURL(blob);out.classList.add('on');if(inApp)out.classList.add('big');
-  const keep='Nhấn giữ vào ảnh bên dưới rồi chọn "Lưu ảnh". Nếu không được, bấm ⋯ góc trên bên phải, chọn "Mở bằng trình duyệt" rồi làm lại.';
+  const keep='Ứng dụng này chặn tải ảnh. Bấm ⋯ góc trên bên phải, chọn "Mở bằng trình duyệt" (Safari/Chrome) rồi bấm tải lại.';
   try{
     if(dlApi){await dlApi.save({filename:name,data:blob});msg.textContent='Đã tải: '+name;return}
     // iPhone: bang chia se co "Luu hinh anh" vao Anh; Android Chrome tai thang ve may
     const file=new File([blob],name,{type:blob.type});
     if(ios&&navigator.canShare&&navigator.canShare({files:[file]})){
       try{await navigator.share({files:[file]});msg.textContent='Chọn "Lưu hình ảnh" trong bảng chia sẻ để lưu về máy.';return}
-      catch(e){if(e.name==='AbortError'){msg.textContent='Đã hủy. Bấm tải lại, hoặc nhấn giữ vào ảnh bên dưới để lưu.';return}}
+      catch(e){if(e.name==='AbortError'){msg.textContent='Đã hủy. Bấm "Tải ảnh đại diện" để thử lại.';return}}
     }
     if(inApp){msg.textContent=keep;out.scrollIntoView({behavior:'smooth',block:'center'});return}
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();msg.textContent='Đã tải: '+name;
