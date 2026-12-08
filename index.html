@@ -64,6 +64,8 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 .out.on{display:grid}
 .out img{width:140px;border-radius:50%;border:3px solid #fff}
 .out p{margin:0;font-size:14px;color:#d5dbff}
+.out.big img{width:min(100%,320px);border-radius:16px;-webkit-touch-callout:default;user-select:auto}
+.inapp{background:#ffd23f;color:#1b1f6e;font-size:14px;font-weight:600;padding:10px 14px;border-radius:12px;margin:0 0 18px;position:relative;z-index:1}
 @media(max-width:760px){.tool{grid-template-columns:minmax(0,1fr)}}
 
 .how{background:var(--bg)}
@@ -90,6 +92,7 @@ footer{padding:22px max(5vw,16px);font-size:13px;color:var(--mute);text-align:ce
 <header class="band hero"><div class="wrap">
   <div class="top"><img src="frames/logo.png" alt="Azura Global"><p>Kỷ niệm thành lập · 14.12.2017 – 14.12.2026</p></div>
   <h1>Thay khung <b>9 năm</b> Azura Global</h1>
+  <p class="inapp" id="inapp" hidden>Bạn đang mở trong Zalo/Messenger. Nếu không tải được ảnh, bấm ⋯ góc trên bên phải, chọn "Mở bằng trình duyệt" (Safari/Chrome).</p>
   <p class="lead">Tải ảnh của bạn lên, kéo cho vừa khung, chọn mẫu rồi tải ảnh về để đặt làm ảnh đại diện Facebook. Ảnh được ghép ngay trên máy bạn, không gửi đi đâu.</p>
   <div class="tool">
     <div class="stage" id="stage"><canvas id="cv" width="1080" height="1080" aria-label="Xem trước ảnh đại diện có khung"></canvas><span class="hint" id="hint">Kéo ảnh để căn cho vừa khung</span><button class="lock" id="lock" type="button">Chỉnh ảnh</button></div>
@@ -104,7 +107,7 @@ footer{padding:22px max(5vw,16px);font-size:13px;color:var(--mute);text-align:ce
       <div><p class="lbl">3. Tải về</p>
         <div class="row"><button class="go" id="dl" type="button">Tải ảnh đại diện</button><button class="ghost" id="dlFrame" type="button">Tải khung PNG trống</button></div>
         <p class="msg" id="msg" role="status"></p>
-        <div class="out" id="out"><img id="outImg" alt="Ảnh đại diện đã ghép khung"><p>Nếu tải không được: nhấn giữ (điện thoại) hoặc chuột phải (máy tính) vào ảnh trên và chọn Lưu ảnh.</p></div>
+        <div class="out" id="out"><img id="outImg" alt="Ảnh đại diện đã ghép khung"><p>Nếu tải không được: nhấn giữ (điện thoại) hoặc chuột phải (máy tính) vào ảnh trên và chọn "Lưu ảnh".</p></div>
       </div>
     </div>
   </div>
@@ -203,13 +206,25 @@ stage.addEventListener('wheel',e=>{if(!photo)return;e.preventDefault();z=Math.ma
 
 let dlApi=null;
 const toBlob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
+// Zalo, Messenger, Facebook, Lark... chan tai file truc tiep
+const UA=navigator.userAgent,inApp=/Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|Lark|Feishu|MicroMessenger|TikTok/i.test(UA),mobile=/Android|iPhone|iPad|iPod/i.test(UA);
+if(inApp)document.getElementById('inapp').hidden=false;
+const toDataURL=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
 async function save(blob,name){
   const out=document.getElementById('out'),img=document.getElementById('outImg');
-  img.src=URL.createObjectURL(blob);out.classList.add('on');
+  img.src=await toDataURL(blob);out.classList.add('on');if(inApp)out.classList.add('big');
+  const keep='Nhấn giữ vào ảnh bên dưới rồi chọn "Lưu ảnh". Nếu không được, bấm ⋯ góc trên bên phải, chọn "Mở bằng trình duyệt" rồi làm lại.';
   try{
     if(dlApi){await dlApi.save({filename:name,data:blob});msg.textContent='Đã tải: '+name;return}
-    const a=document.createElement('a');a.href=img.src;a.download=name;document.body.appendChild(a);a.click();a.remove();msg.textContent='Đã tải: '+name;
-  }catch(err){msg.textContent='Trình duyệt chặn tải tự động. Lưu ảnh bên dưới bằng cách nhấn giữ hoặc chuột phải.'}
+    // dien thoai: mo bang chia se cua may, chon "Luu hinh anh"
+    const file=new File([blob],name,{type:blob.type});
+    if(mobile&&navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file]});msg.textContent='Chọn "Lưu hình ảnh" trong bảng chia sẻ để lưu về máy.';return}
+      catch(e){if(e.name==='AbortError'){msg.textContent='Đã hủy. Bấm tải lại, hoặc nhấn giữ vào ảnh bên dưới để lưu.';return}}
+    }
+    if(inApp){msg.textContent=keep;out.scrollIntoView({behavior:'smooth',block:'center'});return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();msg.textContent='Đã tải: '+name;
+  }catch(err){msg.textContent=keep}
 }
 document.getElementById('dl').onclick=async()=>{
   if(!photo){msg.textContent='Chọn ảnh của bạn trước nhé.';return}
