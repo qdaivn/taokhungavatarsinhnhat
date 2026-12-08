@@ -143,7 +143,7 @@ let photo=null,z=1,ox=0,oy=0,style=0;
 
 async function frameImg(i){const f=FRAMES[i];if(!f.img)f.img=await load(f.src);return f.img}
 function cover(){if(!photo)return{w:S,h:S};const k=Math.max(S/photo.width,S/photo.height)*z;return{w:photo.width*k,h:photo.height*k}}
-function clampPan(){const {w,h}=cover(),mx=(w+S)/2-120,my=(h+S)/2-120;ox=Math.max(-mx,Math.min(mx,ox));oy=Math.max(-my,Math.min(my,oy))}
+function clampPan(){const {w,h}=cover(),mx=Math.abs(w-S)/2,my=Math.abs(h-S)/2;ox=Math.max(-mx,Math.min(mx,ox));oy=Math.max(-my,Math.min(my,oy))}
 function drawPhoto(g){
   if(photo){const {w,h}=cover();g.fillStyle='#fff';g.fillRect(0,0,S,S);g.drawImage(photo,C-w/2+ox,C-h/2+oy,w,h);return}
   const gr=g.createLinearGradient(0,0,0,S);gr.addColorStop(0,'#8fa3e8');gr.addColorStop(1,'#3d4f9e');g.fillStyle=gr;g.fillRect(0,0,S,S);
@@ -168,18 +168,37 @@ document.getElementById('round').onchange=e=>stage.classList.toggle('round',e.ta
 const lockBtn=document.getElementById('lock');let editing=false;
 function setEdit(on){editing=on;stage.classList.toggle('edit',on);lockBtn.textContent=on?'Xong, cuộn trang':'Chỉnh ảnh'}
 lockBtn.addEventListener('pointerdown',e=>e.stopPropagation());lockBtn.onclick=()=>setEdit(!editing);
-const pts=new Map();let drag=null,pinch=null,raf=0;
+let raf=0,g=null,mouse=null;
 const redraw=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;render()})};
-const dist=()=>{const [a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
-stage.addEventListener('pointerdown',e=>{if(!photo||(e.pointerType!=='mouse'&&!editing))return;e.preventDefault();stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pts.size===1)drag={x:e.clientX,y:e.clientY,ox,oy};else if(pts.size===2){drag=null;pinch={d:dist(),z}}
-  stage.classList.add('drag');hint.style.opacity=0});
-stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const k=S/stage.clientWidth;
-  if(pinch&&pts.size===2){z=Math.max(.3,Math.min(4,pinch.z*dist()/pinch.d));zoomEl.value=z}
-  else if(drag){ox=drag.ox+(e.clientX-drag.x)*k;oy=drag.oy+(e.clientY-drag.y)*k}
-  clampPan();redraw()});
-const end=e=>{pts.delete(e.pointerId);pinch=null;if(pts.size===1){const p=[...pts.values()][0];drag={x:p.x,y:p.y,ox,oy}}else{drag=null;stage.classList.remove('drag')}};
-stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
+// toa do man hinh -> toa do canvas 1080
+const pt=(cx,cy)=>{const r=stage.getBoundingClientRect(),k=S/r.width;return{x:(cx-r.left)*k,y:(cy-r.top)*k}};
+function begin(list){
+  if(list.length>=2){const a=pt(list[0].clientX,list[0].clientY),b=pt(list[1].clientX,list[1].clientY);
+    g={pinch:true,m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},d:Math.hypot(a.x-b.x,a.y-b.y)||1,z,ox,oy}}
+  else if(list.length===1){g={pinch:false,p:pt(list[0].clientX,list[0].clientY),ox,oy}}
+  else g=null;
+}
+function move(list){
+  if(!g)return;
+  if(g.pinch&&list.length>=2){const a=pt(list[0].clientX,list[0].clientY),b=pt(list[1].clientX,list[1].clientY);
+    const m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};z=Math.max(.3,Math.min(4,g.z*Math.hypot(a.x-b.x,a.y-b.y)/g.d));const s=z/g.z;
+    // giu nguyen diem anh nam giua hai ngon tay
+    ox=m.x-C-(g.m.x-C-g.ox)*s;oy=m.y-C-(g.m.y-C-g.oy)*s;zoomEl.value=z}
+  else if(!g.pinch&&list.length===1){const p=pt(list[0].clientX,list[0].clientY);ox=g.ox+p.x-g.p.x;oy=g.oy+p.y-g.p.y}
+  clampPan();redraw();
+}
+// cam ung: chan trinh duyet / Zalo cuon trang, phong to trang hay vuot quay lai khi dang chinh anh
+const onStage=e=>photo&&editing&&!e.target.closest('.lock');
+stage.addEventListener('touchstart',e=>{if(!onStage(e))return;e.preventDefault();begin(e.touches);stage.classList.add('drag');hint.style.opacity=0},{passive:false});
+stage.addEventListener('touchmove',e=>{if(!onStage(e))return;e.preventDefault();move(e.touches)},{passive:false});
+const tend=e=>{if(!g)return;begin(e.touches);if(!g)stage.classList.remove('drag')};
+stage.addEventListener('touchend',tend);stage.addEventListener('touchcancel',tend);
+['gesturestart','gesturechange'].forEach(t=>stage.addEventListener(t,e=>{if(editing)e.preventDefault()},{passive:false}));
+// chuot tren may tinh
+stage.addEventListener('pointerdown',e=>{if(!photo||e.pointerType!=='mouse')return;e.preventDefault();stage.setPointerCapture(e.pointerId);mouse=e.pointerId;begin([e]);stage.classList.add('drag');hint.style.opacity=0});
+stage.addEventListener('pointermove',e=>{if(e.pointerId===mouse)move([e])});
+const mend=e=>{if(e.pointerId!==mouse)return;mouse=null;g=null;stage.classList.remove('drag')};
+stage.addEventListener('pointerup',mend);stage.addEventListener('pointercancel',mend);
 stage.addEventListener('wheel',e=>{if(!photo)return;e.preventDefault();z=Math.max(.3,Math.min(4,z*(e.deltaY<0?1.06:.94)));zoomEl.value=z;clampPan();render()},{passive:false});
 
 let dlApi=null;
