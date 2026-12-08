@@ -65,7 +65,6 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 .out img{width:140px;border-radius:50%;border:3px solid #fff}
 .out p{margin:0;font-size:14px;color:#d5dbff}
 .out.big img{width:min(100%,320px);border-radius:16px;-webkit-touch-callout:default;user-select:auto}
-.inapp{background:#ffd23f;color:#1b1f6e;font-size:14px;font-weight:600;padding:10px 14px;border-radius:12px;margin:0 0 18px;position:relative;z-index:1}
 @media(max-width:760px){.tool{grid-template-columns:minmax(0,1fr)}}
 
 .how{background:var(--bg)}
@@ -92,7 +91,6 @@ footer{padding:22px max(5vw,16px);font-size:13px;color:var(--mute);text-align:ce
 <header class="band hero"><div class="wrap">
   <div class="top"><img src="frames/logo.png" alt="Azura Global"><p>Kỷ niệm thành lập · 14.12.2017 – 14.12.2026</p></div>
   <h1>Thay khung <b>9 năm</b> Azura Global</h1>
-  <p class="inapp" id="inapp" hidden>Bạn đang mở trong Zalo/Messenger. Nếu không tải được ảnh, bấm ⋯ góc trên bên phải, chọn "Mở bằng trình duyệt" (Safari/Chrome).</p>
   <p class="lead">Tải ảnh của bạn lên, kéo cho vừa khung, chọn mẫu rồi tải ảnh về để đặt làm ảnh đại diện Facebook. Ảnh được ghép ngay trên máy bạn, không gửi đi đâu.</p>
   <div class="tool">
     <div class="stage" id="stage"><canvas id="cv" width="1080" height="1080" aria-label="Xem trước ảnh đại diện có khung"></canvas><span class="hint" id="hint">Kéo ảnh để căn cho vừa khung</span><button class="lock" id="lock" type="button">Chỉnh ảnh</button></div>
@@ -208,7 +206,6 @@ let dlApi=null;
 const toBlob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
 // Zalo, Messenger, Facebook, Lark... chan tai file truc tiep
 const UA=navigator.userAgent,inApp=/Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|Lark|Feishu|MicroMessenger|TikTok/i.test(UA),ios=/iPhone|iPad|iPod/i.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
-if(inApp)document.getElementById('inapp').hidden=false;
 const toDataURL=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
 async function save(blob,name){
   const out=document.getElementById('out'),img=document.getElementById('outImg');
