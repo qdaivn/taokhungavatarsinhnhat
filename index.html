@@ -132,9 +132,9 @@ footer{padding:22px max(5vw,16px);font-size:13px;color:var(--mute);text-align:ce
 {
 const S=1080,C=S/2,TAU=Math.PI*2;
 const FRAMES=[
+ ['Sóng bạc','09'],['Dải sóng navy','10'],['Góc navy đỏ','11'],
  ['Vòng sáng navy','01'],['Vòng sáng đỏ','02'],['Số 9 vàng đỏ','03'],['Số 9 vàng navy','04'],
  ['Bóng bay đỏ','05'],['Bóng bay navy','06'],['Huy hiệu xanh','07'],['Huy hiệu hồng','08'],
- ['Sóng bạc','09'],['Dải sóng navy','10'],['Góc navy đỏ','11'],
  ['Vòng navy','12'],['Vòng đỏ','13'],['Hai nửa','14'],['Tem kỷ niệm','15']
 ].map(([name,id])=>({name,src:`frames/khung-${id}.png`,thumb:`frames/thumb-${id}.jpg`,img:null}));
 const cv=document.getElementById('cv'),x=cv.getContext('2d');
